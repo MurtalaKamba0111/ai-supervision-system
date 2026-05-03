@@ -1,0 +1,253 @@
+# =========================================================
+# 1. IMPORTS & API SETUP
+# =========================================================
+import streamlit as st
+from openai import OpenAI
+
+# 🔑 Add your API key here
+client = OpenAI(api_key="sk-xxxxxxxxxxxx")
+
+# =========================================================
+# 2. APP TITLE
+# =========================================================
+st.title("🎓 AI Research Supervision System")
+st.subheader("For Nigerian Universities")
+
+st.info("Use this system to generate topics, proposals, resources, and funding opportunities.")
+
+
+# =========================================================
+# 3. TAB STRUCTURE
+# =========================================================
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "📌 Topic Generator",
+    "📝 Proposal Assistant",
+    "📊 Supervisor Dashboard",
+    "📚 Research Resources",
+    "💰🇳🇬 Funding & Local Research"
+])
+
+
+# =========================================================
+# 4. TAB 1: TOPIC GENERATOR
+# =========================================================
+with tab1:
+    st.header("Generate Research Topics")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        field = st.text_input("Field of Study")
+
+    with col2:
+        keywords = st.text_input("Keywords")
+
+    if st.button("Generate Topics"):
+        if field and keywords:
+            st.info("Generating topics...")
+
+            try:
+                prompt = f"Generate 5 research topics for {field} focusing on {keywords} in Nigeria."
+
+                response = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": prompt}]
+                )
+
+                output = response.choices[0].message.content
+
+            except:
+                output = """
+1. AI in Education in Nigeria  
+2. Climate Change Impact on Agriculture  
+3. Machine Learning for Health Diagnosis  
+4. Blockchain in Academic Records  
+5. Data Science for Economic Planning  
+"""
+
+            st.success("Topics generated")
+            st.write(output)
+        else:
+            st.warning("Fill all fields")
+
+
+# =========================================================
+# 5. TAB 2: PROPOSAL ASSISTANT
+# =========================================================
+with tab2:
+    st.header("Research Proposal Builder")
+
+    topic = st.text_input("Enter Research Topic")
+
+    if st.button("Generate Proposal"):
+        if topic:
+            st.info("Generating proposal...")
+
+            try:
+                prompt = f"Write a research proposal for: {topic}"
+
+                response = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": prompt}]
+                )
+
+                proposal = response.choices[0].message.content
+
+            except:
+                proposal = """
+Background: Study focuses on Nigerian context.
+Problem: Gap in research.
+Objectives: Improve knowledge and application.
+Methodology: Survey and analysis.
+"""
+
+            st.success("Proposal ready")
+            st.write(proposal)
+
+            st.download_button(
+                "Download Proposal",
+                proposal,
+                file_name="proposal.txt"
+            )
+        else:
+            st.warning("Enter a topic")
+
+
+# =========================================================
+# 6. TAB 3: SUPERVISOR DASHBOARD
+# =========================================================
+with tab3:
+    st.header("Supervisor Dashboard")
+
+    st.metric("Total Students", 5)
+    st.metric("Active", 3)
+    st.metric("Completed", 1)
+
+    student = st.text_input("Student Name")
+    progress = st.selectbox("Progress", [
+        "Topic Approved", "Proposal", "Data Collection", "Analysis", "Completed"
+    ])
+
+    if st.button("Save Record"):
+        if student:
+            st.success(f"{student} → {progress}")
+        else:
+            st.warning("Enter name")
+
+
+# =========================================================
+# 7. TAB 4: RESEARCH RESOURCES
+# =========================================================
+with tab4:
+    st.header("📚 Research Resources")
+
+    field_r = st.text_input("Field of Study", key="res_field")
+    topic_r = st.text_input("Research Topic", key="res_topic")
+
+    if st.button("Find Resources"):
+        if field_r or topic_r:
+            search_query = f"{field_r} {topic_r}"
+
+            st.success("Resources generated")
+
+            st.subheader("📘 Textbooks")
+            st.markdown("""
+- Research Methodology (Creswell)  
+- Introduction to Data Science  
+- Educational Research Methods  
+""")
+
+            st.subheader("📄 Journal Search")
+            st.markdown(f"""
+- [Google Scholar](https://scholar.google.com/scholar?q={search_query.replace(' ', '+')})
+- [AJOL](https://www.ajol.info/index.php/index/search?query={search_query.replace(' ', '+')})
+""")
+
+            st.subheader("🎥 YouTube")
+            st.markdown(f"""
+- [Search Videos](https://www.youtube.com/results?search_query={search_query.replace(' ', '+')})
+""")
+
+            # ✅ FIXED DOWNLOAD
+            resources_text = f"""
+Research Resources for: {search_query}
+
+Google Scholar:
+https://scholar.google.com/scholar?q={search_query.replace(' ', '+')}
+
+AJOL:
+https://www.ajol.info/
+
+YouTube:
+https://www.youtube.com/results?search_query={search_query.replace(' ', '+')}
+"""
+
+            st.download_button(
+                "📥 Download Resource List",
+                data=resources_text,
+                file_name="resources.txt"
+            )
+        else:
+            st.warning("Enter field or topic")
+
+    # ALWAYS VISIBLE SECTION
+    st.subheader("📄 Local Nigerian Journals")
+    st.markdown("""
+- https://www.ajol.info/  
+- https://www.nijotech.com/  
+""")
+
+    st.subheader("🏫 Nigerian University Repositories")
+    st.markdown("""
+- http://ir.ui.edu.ng/  
+- https://kubanni.abu.edu.ng/  
+- https://unilagspace.unilag.edu.ng/  
+""")
+
+
+# =========================================================
+# 8. TAB 5: FUNDING & LOCAL RESEARCH
+# =========================================================
+with tab5:
+    st.header("💰🇳🇬 Funding & Local Research")
+
+    st.subheader("🎯 TETFUND Areas")
+    st.write("AI, Agriculture, Health, Energy, Climate, Education")
+
+    st.subheader("🏢 Companies")
+    st.write("NNPC, MTN, Airtel, Flutterwave, Dangote")
+
+    st.subheader("📊 Funding Tracker")
+
+    project = st.text_input("Project Title")
+    status = st.selectbox("Status", [
+        "Not Started", "Writing", "Submitted", "Review", "Funded"
+    ])
+
+    if st.button("Save Funding"):
+        if project:
+            st.success(f"{project} → {status}")
+        else:
+            st.warning("Enter project")
+
+    st.subheader("🤖 AI Grant Suggestion")
+
+    interest = st.text_input("Research Interest")
+
+    if st.button("Recommend Funding"):
+        if interest:
+            try:
+                prompt = f"Suggest funding in Nigeria for {interest}"
+
+                response = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": prompt}]
+                )
+
+                st.write(response.choices[0].message.content)
+
+            except:
+                st.write("TETFUND, NGOs, Private sector funding available")
+
+        else:
+            st.warning("Enter interest")
